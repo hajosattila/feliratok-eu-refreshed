@@ -8,7 +8,7 @@ A **Feliratok.eu Refreshed** egy userscript a Feliratok.eu találati listájáho
 
 ## Mi változik az oldalon?
 
-- **Borítók a találati listában.** Az adatlapok automatikusan megnyílnak. Ha betölt a nagy borító, átveszi a kis kategóriakép helyét.
+- **Borítók a találati listában.** A látható és a közeli találatok adatlapjai görgetés közben automatikusan megnyílnak. Ha betölt a nagy borító, átveszi a kis kategóriakép helyét.
 - **Eredeti cím felül.** A magyar cím alatta, visszafogottabb színnel jelenik meg. A sorozatok epizódjai `S01E01`, a tartományok `S01E01-07`, az évadcsomagok `Cím - (Season 1)` formátumban jelennek meg.
 - **Tömörebb fájladatok.** A fájlnév alatt egy sorban látszik a dátum, az FPS és a méret. Az IMDb és a többi adatbázis gombja a borító alsó éléhez igazodik.
 - **Release-ek külön sorban.** A listából annyi sor látszik, amennyi a gombok fölött elfér. Ha hosszabb, a teljes lista egérrel fölé mutatva olvasható.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feliratok.eu Refreshed
 // @namespace    https://feliratok.eu/
-// @version      1.13.1
+// @version      1.13.2
 // @description  Poster-based subtitle results with original titles, compact metadata, and release names.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/feliratok-eu-refreshed/main/feliratok.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/feliratok-eu-refreshed/main/feliratok.user.js
@@ -370,27 +370,42 @@
 
     if (!AUTO_OPEN_DETAILS || !pending.size) return;
 
+    const nearby = new Set();
+    let openTimer = null;
+    const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+            if (isIntersecting && pending.has(target)) {
+                nearby.add(target);
+            } else {
+                nearby.delete(target);
+            }
+        }
+        if (openTimer === null) openNext();
+    }, { rootMargin: `${window.innerHeight}px 0px` });
+
+    function stopWatching(row) {
+        if (!pending.delete(row)) return;
+        nearby.delete(row);
+        observer.unobserve(row);
+        if (!pending.size) document.removeEventListener('click', skipManualOpen, true);
+    }
+
     function skipManualOpen(event) {
         const trigger = event.target.closest('td[onclick]');
-        if (trigger) {
-            pending.delete(trigger.parentElement);
-        }
+        if (trigger) stopWatching(trigger.parentElement);
+    }
+
+    function openNext() {
+        openTimer = null;
+        const row = nearby.values().next().value;
+        if (!row) return;
+
+        const titleCell = pending.get(row);
+        stopWatching(row);
+        openTimer = window.setTimeout(openNext, OPEN_INTERVAL_MS);
+        titleCell.click();
     }
 
     document.addEventListener('click', skipManualOpen, true);
-
-    function openNext() {
-        const entry = pending.entries().next().value;
-        if (!entry) {
-            document.removeEventListener('click', skipManualOpen, true);
-            return;
-        }
-
-        const [row, titleCell] = entry;
-        pending.delete(row);
-        titleCell.click();
-        window.setTimeout(openNext, OPEN_INTERVAL_MS);
-    }
-
-    openNext();
+    for (const row of pending.keys()) observer.observe(row);
 })();
