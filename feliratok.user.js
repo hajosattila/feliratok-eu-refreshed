@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feliratok.eu Refreshed
 // @namespace    https://feliratok.eu/
-// @version      1.13.0
+// @version      1.13.1
 // @description  Poster-based subtitle results with original titles, compact metadata, and release names.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/feliratok-eu-refreshed/main/feliratok.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/feliratok-eu-refreshed/main/feliratok.user.js
@@ -32,12 +32,19 @@
         return suffix[1];
     }
 
+    function renderSeriesTitle(title, series, label) {
+        const suffix = document.createElement('span');
+        suffix.className = 'vm-series-suffix';
+        suffix.textContent = ` - ${label}`;
+        title.replaceChildren(series, suffix);
+    }
+
     function formatSeriesTitle(title) {
         const text = title.textContent.trim();
         const seasonPack = text.match(/^(.+?)\s+(?:[-–—]\s+)?\(season\s+(\d+)\)$/i);
 
         if (seasonPack) {
-            title.textContent = `${seasonPack[1]} - (Season ${seasonPack[2]})`;
+            renderSeriesTitle(title, seasonPack[1], `(Season ${seasonPack[2]})`);
             return;
         }
 
@@ -63,7 +70,7 @@
             episodeLabel += endSeason === season ? `-${endEpisode}` : `-S${endSeason}E${endEpisode}`;
         }
 
-        title.textContent = `${series} - ${episodeLabel}`;
+        renderSeriesTitle(title, series, episodeLabel);
     }
 
     function watchDetails(panel, row, titleContent, releases) {
@@ -303,6 +310,9 @@
             font-size: 12px;
             font-weight: 400;
             line-height: 15px;
+        }
+        .result .vm-series-suffix {
+            font-weight: 400;
         }
         .vm-title-content > div:not(.vm-original-title, .vm-local-title) {
             font-size: 11px;
