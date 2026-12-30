@@ -1,16 +1,15 @@
-<!-- AI workflow template: 1.1.2 -->
+<!-- AI workflow template: 1.2.0 -->
 
 # Development instructions
-
-This repository ships a single browser userscript. Edit `feliratok.user.js` for script behavior and embedded CSS, `README.md` for installation and usage, and `images/` for documentation assets. The script runs directly in a userscript manager with standard browser APIs. There is no build or package installation step.
-
-Write source comments and developer-facing text in English. Write canonical development documentation in English and communicate with the maintainer in Hungarian. Preserve the existing Hungarian README and site localization. Keep the script's established name, namespace, and site scope unless the user approves a change.
 
 ## Session Initialization
 
 - Read PROJECT_STATE.md at session start; use the repository as the source of truth, not assumed conversation history.
 - Verify the active Git branch and working tree before changes; follow branch-specific rules.
 - Report discrepancies between documentation and implementation instead of silently resolving them.
+- Treat disposable or cloud workspaces, local Git commits, stashes, generated packages and conversation handoffs as temporary, not durable source backups.
+- Identify the intended repository, existing remote branch and expected checkpoint SHA from the handoff or PROJECT_STATE.md. Query the actual remote ref (for example, `git ls-remote --heads origin refs/heads/<branch>`), fetch that exact branch even when the default fetch refspec excludes it, and verify HEAD, upstream, working tree (including relevant untracked files), and ahead/behind/divergence. A stale local tracking ref or branch name is not proof of continuity.
+- Confirm the expected checkpoint exists locally after fetching and is an ancestor of the intended remote tip and checked-out HEAD. A newer remote tip is acceptable only if the expected checkpoint is retained and the checkout can be safely synchronized. If an expected checkpoint is missing, the branch is wrong, or local work might be lost, stop before changes; report the discrepancy and request recovery or clarification. Never silently restart from an older baseline or reset/clean work.
 
 ## Execution Efficiency
 
@@ -31,6 +30,14 @@ Write source comments and developer-facing text in English. Write canonical deve
 - CONTINUE, NEW SESSION, and CLOSE are advisory status labels, not commands or approval requests. Do not require the user to repeat them. Recommend a fresh session for unrelated objectives or unreliable context, not length alone.
 - Preserve necessary handoff state. Session closure never authorizes release.
 
+## Durable Checkpoints and Handoff
+
+- Checkpoint substantial authorized work at each meaningful milestone, before handing over a test build, and before changing sessions, models or workspaces. Commit only task-owned files, including necessary source, builder, tests and reproducible assets; do not rely on uncommitted changes, local-only commits, stashes or artifacts. Record unaccepted work as WIP, not as accepted or released.
+- Push checkpoints only to an existing, explicitly designated and authorized remote branch. A remote Git checkpoint is not a merge, stable release, tag, or store publication. Check whether a push, version change, CI trigger or update URL would distribute code; do not bypass approval, testing-version rules or main/production protections. If unaccepted work cannot safely be pushed to the existing branch, request an approved non-distribution checkpoint target; never create a remote branch or push unapproved changes automatically.
+- Before a checkpoint push, verify the live remote tip, destination, upstream and complete outgoing commit range/diff; preserve unrelated staged, unstaged and untracked work. Do not push secrets, private fixtures or unrelated/unapproved changes. Use an explicit destination and a normal fast-forward push; no force push, reset, history rewrite or silent branch switching.
+- On EXIT, reconcile all task-owned changes and commits, update PROJECT_STATE.md with the checkpoint branch, relevant implementation commit SHAs, acceptance status, pending work and verification limits, and commit the necessary handoff documentation. Verify the final full checkpoint SHA directly against the remote ref after pushing (not just the local tracking ref); report the remote branch and full SHA. If no changes are needed, verify the existing remote checkpoint without creating an empty commit.
+- EXIT/CLOSE succeeds only when all necessary authorized work and handoff documentation are covered by the verified remote checkpoint. If the checkpoint cannot be made safely, remote access fails, required source is missing, or task-owned changes/commits remain local-only, report HANDOFF BLOCKED and the exact missing work; do not claim closure. Preserve existing work and request a safe checkpoint destination or a separately approved durable recovery export rather than relying on workspace retention.
+
 ## Testing and Release Workflow
 
 - On the existing non-production development branch selected or designated for the task, implement, validate, commit and push in-scope changes without separate approval. Use the established development branch when appropriate; switch to a clearly designated existing branch only when safe, otherwise ask. Preserve independent tracks and unrelated work.
@@ -42,10 +49,6 @@ Write source comments and developer-facing text in English. Write canonical deve
 - Do not introduce beta versioning, new branches, CI/CD workflows or additional testing infrastructure without explicit approval. Use existing checks and report their limitations.
 - Record pending releases and relevant commits and verification limits in PROJECT_STATE.md at necessary handoffs.
 
-- This repository currently publishes from `main`. Its raw userscript is both the install and update target. Preserve unrelated changes, stage only in-scope files, and use ordinary pushes.
-- Run `node --check feliratok.user.js` for script changes. Use Chromium on the live results page for targeted behavior or layout checks when the site is reachable. Check the behavior through the normal userscript entry point when possible and report the scope of validation.
-- The userscript header holds the shipped version. Treat a version bump as part of an approved script release. Documentation-only commits leave the userscript version untouched.
-
 ## Documentation Maintenance
 
 - Update PROJECT_STATE.md for significant decisions, milestones, unresolved issues, and handoffs; change AGENTS.md only for permanent rules.
@@ -56,3 +59,17 @@ Write source comments and developer-facing text in English. Write canonical deve
 - AGENTS.md and PROJECT_STATE.md are canonical and provider-independent; support manual initialization.
 - Do not create or maintain separate AI-specific memory or instruction files without explicit approval; if required, use a minimal reference without duplicating content.
 - Preserve existing AI-specific files and report conflicting instructions; avoid provider-specific documentation dependencies.
+
+## Project-specific conventions
+
+This repository ships a single browser userscript. Edit `feliratok.user.js` for script behavior and embedded CSS, `README.md` for installation and usage, and `images/` for documentation assets. The script runs directly in a userscript manager with standard browser APIs. There is no build or package installation step.
+
+Write source comments and developer-facing text in English. Write canonical development documentation in English and communicate with the maintainer in Hungarian. Preserve the existing Hungarian README and site localization. Keep the script's established name, namespace, and site scope unless the user approves a change.
+
+- This repository currently publishes from `main`. Its raw userscript is both the install and update target. Preserve unrelated changes, stage only in-scope files, and use ordinary pushes.
+- Run `node --check feliratok.user.js` for script changes. Use Chromium on the live results page for targeted behavior or layout checks when the site is reachable. Check the behavior through the normal userscript entry point when possible and report the scope of validation.
+- The userscript header holds the shipped version. Treat a version bump as part of an approved script release. Documentation-only commits leave the userscript version untouched.
+
+## Visual Verification
+
+- Use actual screenshots from the running project for visual verification; never generate synthetic previews of code or UI.

@@ -1,5 +1,12 @@
 # Project state
 
+## Remote checkpoint and verification
+
+- Repository: `hajosattila/feliratok-eu-refreshed`; checkpoint branch: `main`.
+- Pre-migration remote tip: `a43a357ab88297401a65d7103c36eb5bbe542e28`. The workflow-only commit containing this section is the new checkpoint; resolve its full SHA from the live branch ref or the file history. Verify ancestry before resuming.
+- Application version verified in the pre-migration remote source: `1.13.2`. No application changes, version bump, release, or acceptance decision are part of this migration.
+- Existing acceptance, pending work, and historical checks remain as documented below. This migration verifies repository metadata and documentation diffs only; no new application runtime, build, external sync, or deployment validation was performed.
+
 Feliratok.eu Refreshed is a browser userscript for the subtitle results on Feliratok.eu. The repository has one branch, `main`, and its raw `feliratok.user.js` serves version `1.13.2` for installation and updates. Follow `AGENTS.md` before releasing another version.
 
 ## Published behavior
