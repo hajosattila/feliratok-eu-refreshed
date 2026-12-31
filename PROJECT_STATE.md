@@ -1,9 +1,9 @@
 # Project state
 
-## Workflow 1.2.2 checkpoint
+## Workflow 1.2.3 — checkpoint reference
 
 - Repository: `hajosattila/feliratok-eu-refreshed`; state branch: `main`; remote ref: `refs/heads/main`.
-- Verified pre-migration remote tip: `d53b90d7b881071e0cbbb5ea9ab53f569d3a0d78`. This documentation-only commit extends that tip. Explicit EXIT checkpoints remain authoritative for RESUME; verify the live ref and ancestry.
+- Verified pre-1.2.2 migration remote tip: `d53b90d7b881071e0cbbb5ea9ab53f569d3a0d78`. The 1.2.2 documentation migration extended that tip. Explicit EXIT checkpoints remain authoritative for RESUME; verify the live ref and ancestry.
 - Earlier recorded checkpoint: `5436a86cb37838670cfde889e38e9901005560c6`. Previously verified application version: `1.13.2`.
 - Implementation, versions, acceptance and pending work are unchanged. Only documentation and remote metadata are verified by this migration.
 
